@@ -22,6 +22,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "app.h"
 #include "fault_guard.h"
 /* USER CODE END Includes */
 
@@ -104,6 +105,7 @@ int main(void)
   MX_IWDG_Init();
   /* USER CODE BEGIN 2 */
   __HAL_DBGMCU_FREEZE_IWDG();
+  app_init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -113,7 +115,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    HAL_IWDG_Refresh(&hiwdg);
+    app_task();
   }
   /* USER CODE END 3 */
 }

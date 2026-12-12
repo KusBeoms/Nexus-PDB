@@ -6,7 +6,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 sources=()
-for module in adc_convert charger power_manager led usb_cli status_regs; do
+for module in adc_convert charger power_manager led usb_cli status_regs usb_port; do
   [ -f "Core/Src/$module.c" ] && sources+=("Core/Src/$module.c")
 done
 

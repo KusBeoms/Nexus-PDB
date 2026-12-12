@@ -15,10 +15,9 @@ void fault_halt(void)
   }
 }
 
-static void backup_write(uint32_t value)
-{
-  RTC->BKP0R = value;
-}
+/* The backup registers keep their value through a reset. */
+#define RESET_COUNT (RTC->BKP0R)
+#define SAVED_FAULT (RTC->BKP1R)
 
 uint8_t fault_guard_boot(void)
 {
@@ -30,15 +29,30 @@ uint8_t fault_guard_boot(void)
   /* Every reset also sets PINRSTF, so only the watchdog flag is meaningful. */
   if (__HAL_RCC_GET_FLAG(RCC_FLAG_IWDGRST))
   {
-    count = RTC->BKP0R;
+    count = RESET_COUNT;
     count = (count < UINT8_MAX) ? count + 1u : UINT8_MAX;
   }
-  backup_write(count);
+  else
+  {
+    SAVED_FAULT = FLT_NONE;
+  }
+  RESET_COUNT = count;
   __HAL_RCC_CLEAR_RESET_FLAGS();
   return (uint8_t)count;
 }
 
 void fault_guard_clear(void)
 {
-  backup_write(0);
+  RESET_COUNT = 0;
+}
+
+void fault_guard_save_fault(pdb_fault_t fault)
+{
+  SAVED_FAULT = fault;
+}
+
+pdb_fault_t fault_guard_saved_fault(void)
+{
+  uint32_t fault = SAVED_FAULT;
+  return (fault <= FLT_WATCHDOG) ? (pdb_fault_t)fault : FLT_WATCHDOG;
 }
