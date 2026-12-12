@@ -18,6 +18,7 @@ void fault_halt(void)
 /* The backup registers keep their value through a reset. */
 #define RESET_COUNT (RTC->BKP0R)
 #define SAVED_FAULT (RTC->BKP1R)
+#define SAVED_INHIBIT (RTC->BKP2R)
 
 uint8_t fault_guard_boot(void)
 {
@@ -35,6 +36,7 @@ uint8_t fault_guard_boot(void)
   else
   {
     SAVED_FAULT = FLT_NONE;
+    SAVED_INHIBIT = 0;
   }
   RESET_COUNT = count;
   __HAL_RCC_CLEAR_RESET_FLAGS();
@@ -55,4 +57,14 @@ pdb_fault_t fault_guard_saved_fault(void)
 {
   uint32_t fault = SAVED_FAULT;
   return (fault <= FLT_WATCHDOG) ? (pdb_fault_t)fault : FLT_WATCHDOG;
+}
+
+void fault_guard_save_inhibit(bool inhibit)
+{
+  SAVED_INHIBIT = inhibit;
+}
+
+bool fault_guard_saved_inhibit(void)
+{
+  return SAVED_INHIBIT != 0;
 }

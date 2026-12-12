@@ -89,7 +89,6 @@ static void count_uptime(uint32_t now)
 
 static void power_task(uint32_t now)
 {
-  static pdb_fault_t saved_fault = FLT_NONE;
   adc_reading_t adc;
   pm_output_t out;
 
@@ -111,10 +110,8 @@ static void power_task(uint32_t now)
 
   if (out.clear_wdt)
     fault_guard_clear();
-  if (out.fault != saved_fault) {
-    saved_fault = out.fault;
-    fault_guard_save_fault(out.fault);
-  }
+  fault_guard_save_fault(out.fault);
+  fault_guard_save_inhibit(out.inhibit);
 
   status.state = out.state;
   status.fault = out.fault;
@@ -154,6 +151,15 @@ static uint8_t send_to_host(uint8_t *buf, uint16_t len)
     result = CDC_Transmit_FS(buf, len);
   HAL_NVIC_EnableIRQ(OTG_FS_IRQn);
   return result;
+}
+
+static void accept_more_from_host(void)
+{
+  HAL_NVIC_DisableIRQ(OTG_FS_IRQn);
+  if (hUsbDeviceFS.dev_state == USBD_STATE_CONFIGURED && hUsbDeviceFS.pClassData != NULL &&
+      usb_port_take_rx_resume())
+    USBD_CDC_ReceivePacket(&hUsbDeviceFS);
+  HAL_NVIC_EnableIRQ(OTG_FS_IRQn);
 }
 
 static void reply(const char *text)
@@ -227,6 +233,8 @@ static void usb_task(uint32_t now)
   char ch;
   uint32_t arg = 0;
 
+  if (usb_port_take_opened())
+    cli = (cli_t){0}; /* forget a command that the last session left unfinished */
   if (usb_port_getc(&ch)) /* one character per loop keeps the loop short */
     run_command(cli_feed(&cli, ch, &arg), arg, now);
 
@@ -234,7 +242,8 @@ static void usb_task(uint32_t now)
     stream_last = now;
     send_status();
   }
-  usb_port_task();
+  accept_more_from_host();
+  usb_port_task(now);
 }
 
 void app_init(void)
@@ -242,7 +251,9 @@ void app_init(void)
   uint32_t now = HAL_GetTick();
   uint8_t wdt_resets = fault_guard_boot();
 
-  pm_init(&power, wdt_resets, fault_guard_saved_fault(), !PDB_ENABLE_12V_OUTPUT, now);
+  bool inhibit = !PDB_ENABLE_12V_OUTPUT || fault_guard_saved_inhibit();
+
+  pm_init(&power, wdt_resets, fault_guard_saved_fault(), inhibit, now);
   charger_init(&charger, now);
   chrg_was_high = !is_low(BT_CHRG_GPIO_Port, BT_CHRG_Pin);
   usb_port_init(send_to_host);

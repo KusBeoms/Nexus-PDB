@@ -155,6 +155,7 @@ static int8_t CDC_Init_FS(void)
   /* Set Application Buffers */
   USBD_CDC_SetTxBuffer(&hUsbDeviceFS, UserTxBufferFS, 0);
   USBD_CDC_SetRxBuffer(&hUsbDeviceFS, UserRxBufferFS);
+  usb_port_connect_isr();
   return (USBD_OK);
   /* USER CODE END 3 */
 }
@@ -228,7 +229,7 @@ static int8_t CDC_Control_FS(uint8_t cmd, uint8_t* pbuf, uint16_t length)
     break;
 
     case CDC_SET_CONTROL_LINE_STATE:
-
+      usb_port_dtr_isr((((USBD_SetupReqTypedef *)pbuf)->wValue & 1U) != 0U); /* bit 0 = DTR */
     break;
 
     case CDC_SEND_BREAK:
@@ -261,9 +262,11 @@ static int8_t CDC_Control_FS(uint8_t cmd, uint8_t* pbuf, uint16_t length)
 static int8_t CDC_Receive_FS(uint8_t* Buf, uint32_t *Len)
 {
   /* USER CODE BEGIN 6 */
-  usb_port_rx_isr(Buf, *Len);
   USBD_CDC_SetRxBuffer(&hUsbDeviceFS, &Buf[0]);
-  USBD_CDC_ReceivePacket(&hUsbDeviceFS);
+  if (usb_port_rx_isr(Buf, *Len))
+  {
+    USBD_CDC_ReceivePacket(&hUsbDeviceFS);
+  } /* otherwise the host waits until app.c accepts more */
   return (USBD_OK);
   /* USER CODE END 6 */
 }

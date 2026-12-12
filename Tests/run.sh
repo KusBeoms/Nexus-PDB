@@ -13,7 +13,7 @@ done
 failed=0
 for test in Tests/test_*.c; do
   name="$(basename "$test" .c)"
-  if cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -ICore/Inc -ITests \
+  if cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -ITests/fake -ICore/Inc -ITests \
       "$test" ${sources[@]+"${sources[@]}"} -o "$work/$name" && "$work/$name"; then
     echo "PASS $name"
   else
