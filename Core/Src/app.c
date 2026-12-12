@@ -7,6 +7,7 @@
 #include "board_config.h"
 #include "charger.h"
 #include "fault_guard.h"
+#include "i2c_slave.h"
 #include "led.h"
 #include "main.h"
 #include "power_manager.h"
@@ -128,6 +129,7 @@ static void power_task(uint32_t now)
   status.v5_mv = adc.v5_mv;
   status.vdda_mv = adc.vdda_mv;
   count_uptime(now);
+  i2c_slave_publish(&status);
 
   /* Refreshed here and nowhere else: if the decision above stops running, the watchdog
      resets the MCU and the 12V output goes off. */
@@ -244,6 +246,7 @@ void app_init(void)
   charger_init(&charger, now);
   chrg_was_high = !is_low(BT_CHRG_GPIO_Port, BT_CHRG_Pin);
   usb_port_init(send_to_host);
+  i2c_slave_init();
 }
 
 void app_task(void)
@@ -262,4 +265,5 @@ void app_task(void)
     led_task(now);
   }
   usb_task(now);
+  i2c_slave_task(now);
 }
