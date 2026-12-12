@@ -73,8 +73,10 @@ void Error_Handler(void);
 #define CH224Q_PG_GPIO_Port GPIOB
 #define BT_CHRG_Pin GPIO_PIN_8
 #define BT_CHRG_GPIO_Port GPIOB
+#define BT_CHRG_EXTI_IRQn EXTI9_5_IRQn
 #define BT_DONE_Pin GPIO_PIN_9
 #define BT_DONE_GPIO_Port GPIOB
+#define BT_DONE_EXTI_IRQn EXTI9_5_IRQn
 
 /* USER CODE BEGIN Private defines */
 
