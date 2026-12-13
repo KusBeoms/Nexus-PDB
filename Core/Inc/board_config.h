@@ -4,7 +4,7 @@
 /* Nexus PDB settings. Voltages are in mV and times in ms. */
 
 /* 0 keeps the 12V output off whatever the state machine decides. */
-#define PDB_ENABLE_12V_OUTPUT 0
+#define PDB_ENABLE_12V_OUTPUT 1
 
 #define PDB_FW_VERSION        "1.0.0"
 #define PDB_I2C_ADDRESS       0x67u /* 7-bit */
