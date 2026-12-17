@@ -1,3 +1,18 @@
+# Nexus PDB 회로
+
+EasyEDA Standard로 설계했으며 안정성을 우선시하여 설계하였다.
+
+![USB](USB.png)
+차동 쌍 라우팅
+
+
+![SPACE](image.png)
+빈공간의 GND VIA 및 GND PAD를 통한 EMS 설계
+
+![CRYSTAL](image-1.png)
+크리스탈과 MCU는 최대한 가깝게
+
+
 # Nexus PDB 펌웨어
 
 STM32F411CEU6로 12V 출력을 자동 제어하고, 전압과 충전 상태를 LED, USB, I2C로 알려 준다. PC가 없어도 동작한다.
